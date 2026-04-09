@@ -1,0 +1,274 @@
+/* استيراد خط عربي قياسي (Cairo) بالإضافة لـ Poppins للغة الإنجليزية إن وجدت */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Cairo', 'Poppins', sans-serif; /* الأولوية للخط العربي */
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh; /* جعل التطبيق يملأ الشاشة بالكامل */
+  background: #eef2f5; /* لون خلفية مريح للعين */
+  overflow: hidden;
+}
+
+/* --- تنسيقات الشريط العلوي الإرشادي وزر الإغلاق --- */
+.top-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background-color: #ffeeba;
+  color: #856404;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 40px; /* توفير مساحة للزر في الجوانب */
+  font-weight: 600;
+  z-index: 100;
+  border-bottom: 1px solid #ffe8a1;
+  transition: all 0.3s ease;
+}
+
+#close-banner {
+  position: absolute;
+  left: 20px; /* جهة اليسار لأن الاتجاه RTL */
+  font-size: 24px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 5px;
+  user-select: none;
+  transition: color 0.2s;
+}
+
+#close-banner:hover {
+  color: #000;
+}
+
+/* --- الحاوية الرئيسية --- */
+.container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  gap: 0; /* إزالة الفراغ لكي تلتصق اللوحة الجانبية بالشاشة */
+}
+
+/* --- لوحة الأدوات الجانبية --- */
+section.tools-board {
+  width: 260px;
+  background: #fff;
+  padding: 20px;
+  border-radius: 0;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.05);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.tools-board .row {
+  margin-bottom: 25px;
+}
+
+.row .title {
+  display: block;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+  border-bottom: 2px solid #eef2f5;
+  padding-bottom: 5px;
+}
+
+.row .options {
+  list-style: none;
+}
+
+.row .options .option {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 8px;
+  border-radius: 5px;
+  transition: background 0.2s;
+}
+
+.option:hover, .option.active {
+  background: #f0f6ff;
+}
+
+.option span, .option label {
+  color: #5A6168;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.option:is(:hover, .active) span, 
+.option:is(:hover, .active) label {
+  color: #4A98F7;
+}
+
+/* تخصيص أدوات الألوان والحجم */
+.option input[type="color"] {
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 4px;
+  margin-left: 10px;
+}
+
+.option input[type="range"] {
+  width: 100%;
+  margin-left: 10px;
+}
+
+/* الأزرار السفلية */
+.buttons {
+  margin-top: auto; /* دفع الأزرار لأسفل اللوحة */
+}
+
+.buttons button {
+  width: 100%;
+  color: #fff;
+  border: none;
+  outline: none;
+  padding: 12px 0;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.buttons .clear-canvas {
+  color: #E02020;
+  background: #fff;
+  border: 1px solid #E02020;
+}
+
+.clear-canvas:hover {
+  color: #fff;
+  background: #E02020;
+}
+
+.buttons .save-img {
+  background: #4A98F7;
+  border: 1px solid #4A98F7;
+}
+
+.save-img:hover {
+  background: #357abd;
+}
+
+/* --- مساحة العمل الرئيسية (Workspace) --- */
+.drawing-board {
+  flex: 1;
+  position: relative; /* ضروري جداً لكي تتمركز العقد داخله */
+  overflow: hidden; /* لمنع ظهور أشرطة التمرير إذا خرجت العقد عن المسار */
+  background-color: #fdfdfd;
+  /* نمط شبكي خفيف يشبه ورق الرسم الهندسي */
+  background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+  background-size: 20px 20px;
+  /* إزاحة مساحة العمل لأسفل لتفادي تغطية البانر */
+  margin-top: 45px; 
+  transition: margin-top 0.3s ease; /* حركة سلسة عند الإغلاق */
+}
+
+/* --- تنسيقات العُقد (Nodes) المضافة برمجياً --- */
+.mind-node {
+  position: absolute;
+  min-width: 120px;
+  min-height: 60px;
+  padding: 15px;
+  background-color: #4A98F7;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 600;
+  cursor: grab;
+  user-select: none;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: box-shadow 0.2s, border 0.2s;
+  border: 2px solid transparent;
+  /* للسماح بالنصوص الطويلة بالنزول لسطر جديد */
+  word-wrap: break-word;
+  white-space: pre-wrap; 
+}
+
+/* حالة السحب */
+.mind-node:active {
+  cursor: grabbing;
+  box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+}
+
+/* حالة التحديد (عند النقر عليها) */
+.mind-node.selected {
+  border: 2px dashed #333;
+}
+
+/* الأشكال المختلفة */
+.shape-rect {
+  border-radius: 8px;
+}
+
+.shape-circle {
+  border-radius: 50%;
+  width: 120px;
+  height: 120px;
+}
+
+.shape-pill {
+  border-radius: 50px;
+}
+
+/* --- خطوط الربط (SVG Lines) --- */
+#svg-canvas line {
+  stroke: #4A98F7;
+  stroke-width: 3;
+  transition: stroke 0.2s;
+}
+#svg-canvas line:hover {
+  stroke: #333;
+}
+
+/* --- لوحة الخصائص السريعة --- */
+.properties-panel {
+  position: absolute;
+  left: 20px; /* في اليسار لأن اللوحة الرئيسية في اليمين */
+  top: 20px;
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  z-index: 20;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.properties-panel label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.properties-panel textarea {
+  width: 100%;
+  height: 80px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  resize: vertical;
+}
